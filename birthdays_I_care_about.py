@@ -18,6 +18,7 @@
 # along with birthdays_I_care_about. If not, see <https://www.gnu.org/licenses/>.
 
 import os.path
+import webbrowser
 from datetime import UTC, datetime
 from sys import argv
 from typing import Any
@@ -92,7 +93,11 @@ def main() -> None:
                 print(f"You need to put your Google API credentials in {credentials_file}")
                 exit(1)
             flow = InstalledAppFlow.from_client_secrets_file(credentials_file, gapi_scopes)
-            creds = flow.run_local_server(port=0)
+            try:
+                creds = flow.run_local_server(port=0)
+            except webbrowser.Error:
+                print("No browser found on this machine. Open the following URL on any device to log in:")
+                creds = flow.run_local_server(port=0, open_browser=False)
         if creds is None:
             print("Failed to obtain credentials")
             exit(1)
